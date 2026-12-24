@@ -1,14 +1,30 @@
-//! Exit Account wallet operations and dossier verification logic.
+//! Exit Account wallet: one seed per account, light-client sync, shielding, deshielding, and the
+//! view-only import that the dossier verifier builds on.
 //!
-//! Placeholder: the wallet lands in Phase 1 and verification in Phase 3.
+//! This crate knows nothing about HTTP. Its async functions hold a SQLite connection across
+//! await points and do heavy proving work, so callers should run them on a blocking thread.
+
+mod account;
+mod config;
+mod error;
+mod keys;
+mod lightwalletd;
+mod store;
+mod view_only;
+mod wallet;
+
+pub use account::{Amount, ExitAccount};
+pub use config::{Config, Network};
+pub use error::{Error, Result};
+pub use store::{Addresses, Meta};
+pub use view_only::{NoteRecord, ViewOnlyAccount};
+pub use wallet::{Balance, HistoryEntry, SyncProgress, TxKind};
 
 /// Version of this library, shown by the binaries that use it.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
-    }
+/// Height of the current chain tip, after checking that the server is on the configured network.
+pub async fn chain_tip(config: &Config) -> Result<u32> {
+    let mut client = lightwalletd::connect(config).await?;
+    lightwalletd::tip_height(&mut client).await
 }

@@ -7,3 +7,28 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+async-trait.workspace = true
+bip0039.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+rand.workspace = true
+rusqlite.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tonic.workspace = true
+uuid.workspace = true
+zcash_client_backend.workspace = true
+zcash_client_sqlite.workspace = true
+zcash_keys.workspace = true
+zcash_primitives.workspace = true
+zcash_proofs.workspace = true
+zcash_protocol.workspace = true
+zcash_transparent.workspace = true
+zip32.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true
