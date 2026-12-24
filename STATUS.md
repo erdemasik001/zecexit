@@ -5,19 +5,15 @@ Updated 24 Dec 2026.
 ## Done
 
 - Phase 0 skeleton: `pnpm -r build`, `cargo build --workspace` and `forge test` pass. All packages are placeholders.
+- Public repo: https://github.com/erdemasik001/zecexit
 - All Phase 0 spikes: see [docs/SPIKE-REPORT.md](docs/SPIKE-REPORT.md).
-
-## Not done
-
-- The GitHub repo does not exist and nothing is pushed. Waiting for decision 1.
 
 ## Open decisions for Erdem
 
-1. **GitHub repo:** create `zecexit`, public, under `erdemasik001`, and push?
-2. **Wallet path:** approve W2 (local exit-service)? WebZjs stops at NU6.1 and has no Ironwood support, so W1 cannot broadcast today.
-3. **Dossier link in 1Click:** approve sending the constant `referral: "zecexit"` instead of `dossierId`? There is no `reference` field, and `referral` is too short for a SHA-256 hash.
-4. **Budget:** approve up to 0.03 ZEC (about $23) in total? Each spend will still be confirmed separately with its exact amount.
-5. **Exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee?
+1. **Wallet path:** approve W2 (local exit-service)? WebZjs stops at NU6.1 and has no Ironwood support, so W1 cannot broadcast today.
+2. **Dossier link in 1Click:** approve sending the constant `referral: "zecexit"` instead of `dossierId`? There is no `reference` field, and `referral` is too short for a SHA-256 hash.
+3. **Budget:** approve up to 0.03 ZEC (about $23) in total? Each spend will still be confirmed separately with its exact amount.
+4. **Exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee?
 
 ## Machine
 
