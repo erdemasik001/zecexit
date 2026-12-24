@@ -1,0 +1,30 @@
+# Node
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Rust
+target/
+
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+
+# Secrets and wallet data: never commit
+.env
+.env.*
+!.env.example
+*.seed
+*.key
+data/
+.zecexit/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+.vercel/
