@@ -1,6 +1,6 @@
 # Architecture
 
-These decisions are fixed; changes need Erdem's approval. Nothing below is implemented yet.
+These decisions are fixed; changes need Erdem's approval. Implementation status is in [STATUS.md](../STATUS.md).
 
 ## Flow
 

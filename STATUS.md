@@ -1,6 +1,6 @@
 # Status
 
-Updated 24 Dec 2026.
+Updated 25 Dec 2026.
 
 ## Done
 
@@ -8,12 +8,17 @@ Updated 24 Dec 2026.
 - Public repo: https://github.com/erdemasik001/zecexit
 - All Phase 0 spikes: see [docs/SPIKE-REPORT.md](docs/SPIKE-REPORT.md).
 
+## Decisions
+
+Made by Erdem on 25 Dec 2026.
+
+- **D1, wallet path:** W2, the local `exit-service` built on `zecexit-core`. W1 (WebZjs) is dropped.
+- **D2, dossier link in 1Click:** constant `referral: "zecexit"`. The dossier is bound to its swap by the unique deposit address and by commit-before-deposit. See [docs/DOSSIER-FORMAT.md](docs/DOSSIER-FORMAT.md#binding).
+- **D3, budget:** up to 0.03 ZEC of real funds in total, with each spend confirmed individually. Phase 1 is Zcash testnet only. Mainnet is used once, in Phase 2.
+
 ## Open decisions for Erdem
 
-1. **Wallet path:** approve W2 (local exit-service)? WebZjs stops at NU6.1 and has no Ironwood support, so W1 cannot broadcast today.
-2. **Dossier link in 1Click:** approve sending the constant `referral: "zecexit"` instead of `dossierId`? There is no `reference` field, and `referral` is too short for a SHA-256 hash.
-3. **Budget:** approve up to 0.03 ZEC (about $23) in total? Each spend will still be confirmed separately with its exact amount.
-4. **Exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee?
+- **D4, exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee? Needed before Phase 2.
 
 ## Machine
 
