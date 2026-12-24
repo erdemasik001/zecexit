@@ -32,7 +32,7 @@ flowchart TB
 | --- | --- |
 | `apps/web` | Next.js app. Server routes proxy 1Click, which keeps any JWT on the server |
 | `crates/zecexit-core` | Key derivation, light-client sync, shield, deshield, verification |
-| `crates/exit-service` | axum HTTP service on localhost. Keys stay on the user's machine, in `~/.zecexit/` |
+| `crates/exit-service` | axum HTTP service on `127.0.0.1:7391`, protected by a bearer token. Keys stay on the user's machine, in `~/.zecexit/`. See [WALLET.md](WALLET.md) |
 | `crates/zecexit-verify` | `verify <dossier.json>` and `attest <dossier.json>` |
 | `contracts` | Registry of dossier hashes and attestor verdicts |
 | `packages/dossier` | Schema, canonical JSON, hash, checks that need no Zcash cryptography |
@@ -48,7 +48,8 @@ flowchart TB
 
 ## Networks
 
-- Zcash mainnet and NEAR 1Click for the real flow (1Click has no testnet).
+- Zcash testnet for wallet development (Phase 1).
+- Zcash mainnet and NEAR 1Click for the real flow, from Phase 2 (1Click has no testnet).
 - BSC mainnet for the payout and the sanctions oracle.
 - BSC testnet (97) for the registry.
 

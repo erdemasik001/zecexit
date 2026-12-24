@@ -2,7 +2,7 @@
 
 ZecExit is a selective-disclosure exit vault for shielded Zcash (ZEC) holders who want to move to a BNB Chain stablecoin through NEAR Intents. Each exit runs through a fresh, single-purpose Zcash account whose view-only key can be handed to one chosen party, so that party can re-derive the chain of custody from the exchange withdrawal to the payout. Only a hash of that evidence is anchored on BNB Chain. The goal is privacy from everyone, with disclosure only to the party the user chooses.
 
-> **Work in progress.** Built for the BNB Privacy Hackathon. The packages are currently placeholders: there is no working wallet, swap, verifier or registry yet. See [STATUS.md](STATUS.md) and [PLAN.md](PLAN.md).
+> **Work in progress.** Built for the BNB Privacy Hackathon. The local wallet service works on Zcash testnet ([docs/WALLET.md](docs/WALLET.md)). There is no swap, verifier or registry yet. See [STATUS.md](STATUS.md) and [PLAN.md](PLAN.md).
 
 ## Layout
 
@@ -14,7 +14,7 @@ ZecExit is a selective-disclosure exit vault for shielded Zcash (ZEC) holders wh
 | `crates/zecexit-verify` | CLI verifier and attestor |
 | `contracts` | `ExitAttestationRegistry` (Foundry) |
 | `packages/dossier` | Exit Dossier schema, canonical hash and helpers |
-| `docs` | Architecture notes and spike report |
+| `docs` | Architecture, wallet and dossier notes, spike report |
 
 ## Build
 

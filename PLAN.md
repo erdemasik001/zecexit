@@ -2,10 +2,10 @@
 
 Submission deadline: 15 Jan 2027 23:59 UTC. Build window: 30 Dec to 10 Jan.
 
-## Phase 0: workspace and spikes
+## Phase 0: workspace and spikes (done)
 Acceptance: repo exists and is pushed; the skeleton builds (`pnpm -r build`, `cargo build`, `forge test`); `docs/SPIKE-REPORT.md` answers every spike question with evidence; `STATUS.md` lists open decisions.
 
-## Phase 1: Exit Account wallet (zecexit-core, exit-service), testnet only
+## Phase 1: Exit Account wallet (zecexit-core, exit-service), testnet only (done 25 Dec 2026)
 Create account (seed to UFVK, t-address, UA, birthday height), sync, balance, shield, deshield, view-only import, localhost HTTP service.
 Acceptance: on Zcash testnet, T2 (shield) and T3 (deshield) are mined and visible on an explorer; a view-only import of the same UFVK, in its own database, lists the T2 note with `spent_in_txid` equal to T3 and a nullifier.
 

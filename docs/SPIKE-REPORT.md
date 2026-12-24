@@ -51,7 +51,7 @@ These releases are one week old. Pin exact versions and commit `Cargo.lock`.
 
 ### Can a view-only account match spent notes?
 
-**Yes, according to the source. Not yet tested with a funded account.** In the versions above:
+**Yes.** Phase 1 confirmed it with real testnet transactions; see [STATUS.md](../STATUS.md#phase-1-evidence). The spike itself established it from the source. In the versions above:
 
 - `ScanningKeys::from_account_ufvks` (`zcash_client_backend`, `src/scanning.rs`) builds Ironwood keys from the UFVK with both `ivk` and `nk: Some(fvk.clone())`, for the external and internal scopes. Nullifiers can therefore be derived without a spending key.
 - `get_nullifiers` (`zcash_client_sqlite`, `src/wallet/common.rs`) selects nullifiers for all accounts. It has no filter on account purpose.
