@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+# Required by zcash_client_backend 0.26 and zcash_client_sqlite 0.24.
+rust-version = "1.91"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+zecexit-core = { path = "crates/zecexit-core" }
