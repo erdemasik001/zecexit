@@ -68,7 +68,9 @@ Dry quotes on 25 Dec 2026, 12:27 UTC, with ZEC at about $821:
 
 A real quote has two deadlines: the one we request, after which 1Click refunds an unfinished swap, and `quote.deadline`, after which funds sent to the deposit address may be lost. The SDK keeps the earlier one and refuses to deposit less than 10 minutes before it.
 
-If a quote expires before the deposit, the exit stays `QUOTED`. A second quote for the same exit is refused by design. The funds are still in the Exit Account and can be sent elsewhere with the `exit-service` CLI, but that exit cannot be completed.
+If a quote expires before the deposit, the exit stays `QUOTED`. Run `pnpm exit quote` again to get a new one, with a new deposit address. The record keeps every quote in `quotes`, with its outcome: `expired`, `superseded` or `used`.
+
+A new quote is refused once a deposit has been attempted, even if its outcome is unknown. **There is never a second deposit.**
 
 ## Statuses
 
@@ -135,7 +137,8 @@ It needs `exit-service` running on testnet. It prints a testnet address and wait
 5. `pnpm exit fund-check <exitId> --t1 <txid>`. Report the amount received. **STOP.**
 6. T2: `pnpm exit shield <exitId> --i-confirm`. Wait for confirmations.
 7. `pnpm exit quote <exitId> --dry`, and report the price. **STOP** before the real quote.
-8. `pnpm exit quote <exitId> --real --i-confirm`. Report the amount, minimum output, deposit address and deadline. **STOP.** There are about 110 minutes to answer; after that the deposit is refused.
+8. `pnpm exit quote <exitId> --real --i-confirm`. Report the amount, minimum output, deposit address and deadline. **STOP.** There are about 110 minutes to answer; after that the deposit is refused and a new quote is needed.
 9. T3: `pnpm exit deposit <exitId> --i-confirm`. This is irreversible.
 10. `pnpm exit poll <exitId>`. On `HELD`, `REFUNDED` or `FAILED`: **STOP.** Do not send anything again.
 11. Evidence: T1, T2 and T3 on a Zcash explorer, the payout on BscScan, T3 listed in `originTxHashes`, and the path of the record. Add them to STATUS.md.
+12. `pnpm exit dossier <exitId>`, then `zecexit-verify verify` on the result. This is the first real run of N1 and B1. Never commit this dossier: it holds a mainnet viewing key.

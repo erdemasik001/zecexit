@@ -24,7 +24,11 @@ flowchart TB
   EXIT[pnpm exit] --> SDK
   SDK --> SVC
   SDK --> ONE[NEAR 1Click API]
-  WEB --> DOS[packages/dossier]
+  SDK --> DOS[packages/dossier]
+  WEB -->|"POST /verify"| CLI
+  CLI --> LWD
+  CLI --> ONE
+  CLI --> BSC[BSC mainnet RPC]
   CORE --> LWD[lightwalletd]
   CLI -->|attest| REG[ExitAttestationRegistry, BSC testnet]
   WEB -->|status| REG
@@ -32,13 +36,13 @@ flowchart TB
 
 | Component | Role |
 | --- | --- |
-| `apps/web` | Next.js app. Server routes proxy 1Click, which keeps any JWT on the server |
+| `apps/web` | Next.js app. The `/verify` page sends a dossier to `zecexit-verify` through a server route. The routes to 1Click follow in Phase 5 |
 | `crates/zecexit-core` | Key derivation, light-client sync, shield, deshield, verification |
 | `crates/exit-service` | axum HTTP service on `127.0.0.1:7391`, protected by a bearer token. Keys stay on the user's machine, in `~/.zecexit/`. See [WALLET.md](WALLET.md) |
 | `packages/exit-sdk` | Drives one exit as a state machine and saves its record in `~/.zecexit/<network>/exits/`. Clients for exit-service and 1Click, and the `pnpm exit` CLI. See [ONECLICK.md](ONECLICK.md) |
-| `crates/zecexit-verify` | `verify <dossier.json>` and `attest <dossier.json>` |
+| `crates/zecexit-verify` | One binary with every check: `verify <dossier.json>`, and `serve` on `127.0.0.1:7392` for the web app. `attest` follows in Phase 4. See [VERIFIER.md](VERIFIER.md) |
 | `contracts` | Registry of dossier hashes and attestor verdicts |
-| `packages/dossier` | Schema, canonical JSON, hash, checks that need no Zcash cryptography |
+| `packages/dossier` | Schema, canonical JSON, hashes, and building a dossier from an exit record. See [DOSSIER-FORMAT.md](DOSSIER-FORMAT.md) |
 
 ## Exit states
 
@@ -49,6 +53,7 @@ stateDiagram-v2
   FUNDED --> SHIELDED: T2 broadcast
   FUNDED --> FAILED: T2 rejected
   SHIELDED --> QUOTED: 1Click quote
+  QUOTED --> QUOTED: new quote, before any deposit
   QUOTED --> DEPOSITED: T3 broadcast
   QUOTED --> FAILED: T3 rejected
   DEPOSITED --> SETTLED
@@ -61,8 +66,8 @@ stateDiagram-v2
 ```
 
 - The record is saved before and after every step that has an effect, so an exit can continue after a crash.
-- Each exit has at most one quote and one deposit. If the outcome of a broadcast is unknown, it is looked up in the account's history and never sent again.
-- An exit is simulated exactly when it is on Zcash testnet. Simulated and real records share one schema, which is the source of the Phase 3 dossier.
+- Each exit has at most one deposit. Until one is attempted, a new quote can replace the last one; the record keeps them all. If the outcome of a broadcast is unknown, it is looked up in the account's history and never sent again.
+- An exit is simulated exactly when it is on Zcash testnet. Simulated and real records share one schema, which is the source of the dossier.
 
 ## Verification chain
 

@@ -17,7 +17,7 @@ Acceptance: `simulate-run` completes on Zcash testnet; the record reaches `SETTL
 Runs after Phases 3 to 5 have been built on simulated data. Steps and stop points are in the runbook in `docs/ONECLICK.md`.
 Acceptance: one real tiny ZEC to USDT (BSC) swap completes; payout tx P is visible on BscScan; the stored status contains the deposit tx hash, equal to T3.
 
-## Phase 3: dossier and verifier
+## Phase 3: dossier and verifier (done 25 Dec 2026)
 Schema v1, canonical hash. `zecexit-verify verify` re-derives the full chain: IVK decryption of the T2 output, nullifier match in T3, deposit address match, 1Click status match, P match, T1 to T2 transparent link. Web `/verify` page.
 Acceptance: the dossier of the exit record is all green (simulated until Phase 2B, and labeled as such); a tampered copy (changed amount or swapped tx id) is red with the exact failing check named.
 

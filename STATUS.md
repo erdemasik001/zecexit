@@ -4,11 +4,12 @@ Updated 25 Dec 2026.
 
 ## Done
 
-- Phase 0 skeleton: `pnpm -r build`, `cargo build --workspace` and `forge test` pass. The web app, dossier package, contract and `zecexit-verify` are still placeholders.
+- Phase 0 skeleton: `pnpm -r build`, `cargo build --workspace` and `forge test` pass. The contract is still a placeholder.
 - Public repo: https://github.com/erdemasik001/zecexit
 - All Phase 0 spikes: see [docs/SPIKE-REPORT.md](docs/SPIKE-REPORT.md).
 - Phase 1: the Exit Account wallet (`zecexit-core`) and the localhost service (`exit-service`), proven on Zcash testnet. See [docs/WALLET.md](docs/WALLET.md) and the evidence below.
 - Phase 2: **2A done, 2B (mainnet) pending.** `packages/exit-sdk` drives a complete exit, simulated on testnet. See [docs/ONECLICK.md](docs/ONECLICK.md) and the evidence below.
+- Phase 3: Exit Dossier v1 (`packages/dossier`, `pnpm exit dossier`), the verifier (`zecexit-verify`) and the web `/verify` page. See [docs/DOSSIER-FORMAT.md](docs/DOSSIER-FORMAT.md), [docs/VERIFIER.md](docs/VERIFIER.md) and the evidence below.
 
 ## Phase 1 evidence
 
@@ -60,6 +61,126 @@ A **simulated** exit on Zcash testnet, 25 Dec 2026, 12:27 to 12:31 UTC, run with
 
 Cross-checks: the explorer shows all three transactions at these heights. After T3 the Exit Account is empty, and the stand-in account, synced separately, holds exactly the quoted 2,000,000.
 
+## Phase 3 evidence
+
+The dossier of the Phase 2A exit is [fixtures/phase2a-simulated.dossier.json](fixtures/phase2a-simulated.dossier.json). It holds a **testnet** viewing key and no secret. `zecexit-verify verify --json` on it, against Zcash testnet on 25 Dec 2026 (exit code 2, SIMULATED):
+
+```json
+{
+  "verdict": "SIMULATED",
+  "failed": [],
+  "dossierId": "d297842a-ad90-4503-9952-50bf054d4d17",
+  "network": "test",
+  "mode": "provenance",
+  "simulated": true,
+  "dossierHash": "7e8d87286a6d9f6718fda351137fd505429ae2ed8dc6618fa909b303f0c63902",
+  "preHash": "94401884c100acd748972e97f874fa827322ab40ced9d1eb1841b52fc5265e59",
+  "verifier": "zecexit-verify 0.0.0",
+  "checks": [
+    {
+      "id": "H1",
+      "name": "hash",
+      "status": "INFO",
+      "reason": "computed 7e8d87286a6d9f6718fda351137fd505429ae2ed8dc6618fa909b303f0c63902; the dossier claims no hash to compare it with"
+    },
+    {
+      "id": "S1",
+      "name": "schema",
+      "status": "PASS",
+      "reason": "a valid Exit Dossier v1"
+    },
+    {
+      "id": "Z1",
+      "name": "view-only sync",
+      "status": "PASS",
+      "reason": "scanned blocks 4783122 to 4783252 with the viewing key alone; notes received: 2"
+    },
+    {
+      "id": "Z2",
+      "name": "receipt",
+      "status": "PASS",
+      "reason": "T2 paid the account 2003000 zat in ironwood (nullifier 1695f5f31bb876926f7df2ab0e2669581a54aef198e619cf38285751a1db533a)",
+      "data": {
+        "notes": [
+          {
+            "height": 4783126,
+            "nullifier": "1695f5f31bb876926f7df2ab0e2669581a54aef198e619cf38285751a1db533a",
+            "pool": "ironwood",
+            "value": "2003000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Z3",
+      "name": "spend",
+      "status": "PASS",
+      "reason": "T3 reveals the nullifier of the note from T2, and spends no other note"
+    },
+    {
+      "id": "Z4",
+      "name": "deposit output",
+      "status": "PASS",
+      "reason": "T3 pays exactly the quoted 2000000 zat to the deposit address"
+    },
+    {
+      "id": "Z5",
+      "name": "transparent link",
+      "status": "PASS",
+      "reason": "T1 paid 2006000 zat to the account, and T2 spends exactly that"
+    },
+    {
+      "id": "Z6",
+      "name": "source",
+      "status": "INFO",
+      "reason": "T1 was paid from a shielded pool, so its sender is not public"
+    },
+    {
+      "id": "N1",
+      "name": "1Click status",
+      "status": "SIMULATED",
+      "reason": "the swap was simulated; 1Click was not asked"
+    },
+    {
+      "id": "B1",
+      "name": "BSC payout",
+      "status": "SIMULATED",
+      "reason": "the payout was simulated; there is no BSC transaction"
+    }
+  ]
+}
+```
+
+Changed copies of the dossier, each verified against testnet with a full scan. "Another account" is Exit Account B of Phase 1.
+
+| Change | Verdict | Failed checks |
+| --- | --- | --- |
+| unchanged | `SIMULATED` | none |
+| T3 is an unknown transaction | `FAIL` | Z3, Z4 |
+| T3 is another real transaction (T2) | `FAIL` | Z3, Z4 |
+| amountIn is 1 zatoshi higher | `FAIL` | Z4 |
+| another deposit address | `FAIL` | Z4 |
+| viewing key of another account | `FAIL` | Z2 |
+| another payout hash | `SIMULATED` | none |
+| T1 is an unknown transaction | `FAIL` | Z5 |
+| T1 is another real transaction (T3) | `FAIL` | Z5 |
+| T2 is an unknown transaction | `FAIL` | Z2, Z5 |
+| another transparent address | `FAIL` | Z2, Z5 |
+| another unified address | `FAIL` | Z2 |
+| birthday after T2 | `FAIL` | Z2 |
+| birthday in the future | `FAIL` | Z1 |
+| damaged viewing key | `FAIL` | Z1 |
+| T3 removed | `FAIL` | Z3, Z4 |
+| not marked as simulated | `FAIL` | S1 |
+| moved to mainnet | `FAIL` | S1 |
+| unknown field | `FAIL` | S1 |
+| attestation of the right pre-hash | `SIMULATED` | none |
+| attestation of another pre-hash | `FAIL` | H1 |
+| ownership mode | `SIMULATED` | none |
+
+- T1 was paid from B's shielded balance, so Z6 has no sender to show.
+- N1 and B1 have never run against the real 1Click API or BSC. Their logic is tested with made-up answers that follow the documentation.
+
 ## Decisions
 
 Made by Erdem on 25 Dec 2026.
@@ -97,5 +218,8 @@ Nothing was installed globally so far.
 - The NoirWallet adapter has no license yet, and its Ironwood and NU8 support is untested (Phase 6).
 - The sanctions oracle exists on BSC mainnet only, and its official docs page is offline.
 - Real 1Click quotes, statuses and refunds are implemented from the documentation and tested with mocks only. Phase 2B is their first real use.
+- N1 and B1 of the verifier are in the same position. In particular, B1 assumes that `amountOut` in the quote is what arrives after fees.
+- The verifier does not check block headers or proof of work, and does not yet compare the time of the on-chain pre-hash with T3 (Phase 4).
+- rustls has deprecated its ring provider, which lacks post-quantum key exchange. We keep it because the alternative needs `cmake`.
 - Confidential quotes need an API key; without one only `confidentiality: "public"` works.
 - 1Click compliance screening could hold our own test swap. Keep amounts tiny.
