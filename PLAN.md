@@ -9,7 +9,7 @@ Acceptance: repo exists and is pushed; the skeleton builds (`pnpm -r build`, `ca
 Create account (seed to UFVK, t-address, UA, birthday height), sync, balance, shield, deshield, view-only import, localhost HTTP service.
 Acceptance: on Zcash testnet, T2 (shield) and T3 (deshield) are mined and visible on an explorer; a view-only import of the same UFVK, in its own database, lists the T2 note with `spent_in_txid` equal to T3 and a nullifier.
 
-## Phase 2A: 1Click SDK and simulated exit, testnet only
+## Phase 2A: 1Click SDK and simulated exit, testnet only (done 25 Dec 2026)
 `packages/exit-sdk`: clients for exit-service and 1Click, the exit state machine with its persisted record, and the `pnpm exit` CLI. 1Click is used for dry quotes only.
 Acceptance: `simulate-run` completes on Zcash testnet; the record reaches `SETTLED` with `simulated: true` and contains the real testnet T2 and T3 txids and a dry quote. No mainnet transaction, no non-dry quote, no real funds.
 

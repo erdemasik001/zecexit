@@ -12,7 +12,7 @@ It listens on `http://127.0.0.1:7391` (`--port` changes the port) and is configu
 
 | Variable | Default |
 | --- | --- |
-| `ZEC_NETWORK` | `test` (`main` is supported, but is not used before Phase 2) |
+| `ZEC_NETWORK` | `test` (`main` is supported, but is not used before Phase 2B) |
 | `LIGHTWALLETD_URL` | `https://testnet.zec.rocks:443`, or `https://zec.rocks:443` for `main` |
 | `ZECEXIT_DATA_DIR` | `~/.zecexit` |
 

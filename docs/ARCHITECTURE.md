@@ -20,8 +20,10 @@ flowchart TB
     SVC[exit-service] --> CORE[zecexit-core]
     CLI[zecexit-verify] --> CORE
   end
-  WEB[apps/web] --> SVC
-  WEB --> ONE[NEAR 1Click API]
+  WEB[apps/web] --> SDK[packages/exit-sdk]
+  EXIT[pnpm exit] --> SDK
+  SDK --> SVC
+  SDK --> ONE[NEAR 1Click API]
   WEB --> DOS[packages/dossier]
   CORE --> LWD[lightwalletd]
   CLI -->|attest| REG[ExitAttestationRegistry, BSC testnet]
@@ -33,9 +35,34 @@ flowchart TB
 | `apps/web` | Next.js app. Server routes proxy 1Click, which keeps any JWT on the server |
 | `crates/zecexit-core` | Key derivation, light-client sync, shield, deshield, verification |
 | `crates/exit-service` | axum HTTP service on `127.0.0.1:7391`, protected by a bearer token. Keys stay on the user's machine, in `~/.zecexit/`. See [WALLET.md](WALLET.md) |
+| `packages/exit-sdk` | Drives one exit as a state machine and saves its record in `~/.zecexit/<network>/exits/`. Clients for exit-service and 1Click, and the `pnpm exit` CLI. See [ONECLICK.md](ONECLICK.md) |
 | `crates/zecexit-verify` | `verify <dossier.json>` and `attest <dossier.json>` |
 | `contracts` | Registry of dossier hashes and attestor verdicts |
 | `packages/dossier` | Schema, canonical JSON, hash, checks that need no Zcash cryptography |
+
+## Exit states
+
+```mermaid
+stateDiagram-v2
+  [*] --> CREATED
+  CREATED --> FUNDED: T1 mined
+  FUNDED --> SHIELDED: T2 broadcast
+  FUNDED --> FAILED: T2 rejected
+  SHIELDED --> QUOTED: 1Click quote
+  QUOTED --> DEPOSITED: T3 broadcast
+  QUOTED --> FAILED: T3 rejected
+  DEPOSITED --> SETTLED
+  DEPOSITED --> REFUNDED
+  DEPOSITED --> FAILED
+  DEPOSITED --> HELD: 60 minutes without a result
+  HELD --> SETTLED
+  HELD --> REFUNDED
+  HELD --> FAILED
+```
+
+- The record is saved before and after every step that has an effect, so an exit can continue after a crash.
+- Each exit has at most one quote and one deposit. If the outcome of a broadcast is unknown, it is looked up in the account's history and never sent again.
+- An exit is simulated exactly when it is on Zcash testnet. Simulated and real records share one schema, which is the source of the Phase 3 dossier.
 
 ## Verification chain
 
@@ -48,8 +75,8 @@ flowchart TB
 
 ## Networks
 
-- Zcash testnet for wallet development (Phase 1).
-- Zcash mainnet and NEAR 1Click for the real flow, from Phase 2 (1Click has no testnet).
+- Zcash testnet for development and simulated exits, with dry 1Click quotes (1Click has no testnet).
+- Zcash mainnet and NEAR 1Click for the one real exit (Phase 2B).
 - BSC mainnet for the payout and the sanctions oracle.
 - BSC testnet (97) for the registry.
 

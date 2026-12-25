@@ -8,6 +8,7 @@ Updated 25 Dec 2026.
 - Public repo: https://github.com/erdemasik001/zecexit
 - All Phase 0 spikes: see [docs/SPIKE-REPORT.md](docs/SPIKE-REPORT.md).
 - Phase 1: the Exit Account wallet (`zecexit-core`) and the localhost service (`exit-service`), proven on Zcash testnet. See [docs/WALLET.md](docs/WALLET.md) and the evidence below.
+- Phase 2: **2A done, 2B (mainnet) pending.** `packages/exit-sdk` drives a complete exit, simulated on testnet. See [docs/ONECLICK.md](docs/ONECLICK.md) and the evidence below.
 
 ## Phase 1 evidence
 
@@ -42,6 +43,23 @@ Cross-checks:
 - B's wallet, synced separately, shows a transparent balance of 12,494,000.
 - A second `shield` right after T2 was refused with `insufficient_funds`; nothing was sent twice.
 
+## Phase 2A evidence
+
+A **simulated** exit on Zcash testnet, 25 Dec 2026, 12:27 to 12:31 UTC, run with `pnpm exit simulate-run`. T1, T2 and T3 are real testnet transactions and the quote is a real dry quote. The deposit address is our own testnet account, and the 1Click status and payout are made up. No mainnet transaction, no real quote, no real funds.
+
+| Step | Txid | Height | Amount (zat) | Fee (zat) |
+| --- | --- | --- | --- | --- |
+| T1(test): from Exit Account B of Phase 1 | [`d315cad321e3be7a62d40be73e437aa2d2b67575e1d32ec9d1f2c1356d9c39df`](https://testnet.zecblock.com/tx/d315cad321e3be7a62d40be73e437aa2d2b67575e1d32ec9d1f2c1356d9c39df) | 4,783,123 | 2,006,000 | 3,000 (paid by B) |
+| T2(test): shield | [`7ea923f9390cfa033e987d8836470925bfb953e61ec26c7bb39033656d34b61a`](https://testnet.zecblock.com/tx/7ea923f9390cfa033e987d8836470925bfb953e61ec26c7bb39033656d34b61a) | 4,783,126 | 2,003,000 | 3,000 |
+| T3(test): to the stand-in deposit address | [`82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b`](https://testnet.zecblock.com/tx/82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b) | 4,783,134 | 2,000,000 | 3,000 |
+
+- **Final state:** `SETTLED` with `simulated: true`, that is, SETTLED (simulated). Payout hash: `0xSIMULATED000…`.
+- **Record:** `~/.zecexit/test/exits/d297842a-ad90-4503-9952-50bf054d4d17.json` on Erdem's machine. It is not in the repo.
+- **Dry quote in the record:** 0.02 ZEC to 16.3912 USDT on BSC, at least 16.2273 after 1% slippage, about 460 seconds, deadline two hours after the request, `correlationId` `4d467c74-3daf-42df-833c-7c0f4d5a59de`.
+- **Separate dry quotes:** 0.01 ZEC to 8.1637 USDT, and 0.02 ZEC to 16.3375 USDT. The minimum is 0.00132 ZEC. See [docs/ONECLICK.md](docs/ONECLICK.md#minimums-fees-and-measured-quotes).
+
+Cross-checks: the explorer shows all three transactions at these heights. After T3 the Exit Account is empty, and the stand-in account, synced separately, holds exactly the quoted 2,000,000.
+
 ## Decisions
 
 Made by Erdem on 25 Dec 2026.
@@ -54,6 +72,8 @@ Made by Erdem on 25 Dec 2026.
 ## Open decisions for Erdem
 
 - **D4, exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee? Needed before Phase 2B.
+- **Expired quotes:** an exit whose quote expires before the deposit cannot be completed, because a second quote is refused. The funds stay in the Exit Account. Keep this rule, or allow a new quote while nothing has been deposited?
+- **UFVK over HTTP:** the Phase 3 dossier needs the Exit Account's UFVK, which only the `exit-service` CLI prints today.
 
 ## Machine
 
@@ -65,7 +85,7 @@ Made by Erdem on 25 Dec 2026.
 | git 2.54.0, gh 2.100.0 | Installed; `gh` is signed in as `erdemasik001` |
 | `protoc`, `cmake`, `grpcurl` | Missing; not needed so far |
 
-Nothing was installed globally in Phases 0 and 1.
+Nothing was installed globally so far.
 
 ## Known issues and risks
 
@@ -75,4 +95,6 @@ Nothing was installed globally in Phases 0 and 1.
 - The testnet run covered one note and one spend. Reorgs, a rejected broadcast and `broadcast_unknown` were not exercised against a live server.
 - The NoirWallet adapter has no license yet, and its Ironwood and NU8 support is untested (Phase 6).
 - The sanctions oracle exists on BSC mainnet only, and its official docs page is offline.
+- Real 1Click quotes, statuses and refunds are implemented from the documentation and tested with mocks only. Phase 2B is their first real use.
+- Confidential quotes need an API key; without one only `confidentiality: "public"` works.
 - 1Click compliance screening could hold our own test swap. Keep amounts tiny.
