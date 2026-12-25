@@ -77,6 +77,7 @@ pub(crate) fn router(config: Config, token: String) -> Router {
         .route("/accounts/{id}/shield", post(shield))
         .route("/accounts/{id}/send", post(send))
         .route("/accounts/{id}/history", get(history))
+        .route("/accounts/{id}/disclosure", get(disclosure))
         .route("/viewonly", post(import_view_only))
         .route("/viewonly/{id}/sync", post(sync_view_only))
         .route("/viewonly/{id}/notes", get(notes))
@@ -224,6 +225,24 @@ async fn history(State(app): State<App>, AccountId(id): AccountId) -> ApiResult 
     run_blocking(move || async move {
         let transactions = ExitAccount::open(&app.config, id)?.history()?;
         Ok(Json(json!({ "transactions": transactions })).into_response())
+    })
+    .await
+}
+
+/// What a dossier discloses about the account. The UFVK reveals all of its activity, so it is
+/// never logged and the response must not be cached.
+async fn disclosure(State(app): State<App>, AccountId(id): AccountId) -> ApiResult {
+    run_blocking(move || async move {
+        let account = ExitAccount::open(&app.config, id)?;
+        let meta = account.meta();
+        let body = Json(json!({
+            "ufvk": account.ufvk()?,
+            "birthdayHeight": meta.birthday,
+            "network": meta.network,
+            "transparentAddress": meta.addresses.transparent,
+            "unifiedAddress": meta.addresses.unified,
+        }));
+        Ok(([(header::CACHE_CONTROL, "no-store")], body).into_response())
     })
     .await
 }
@@ -391,6 +410,7 @@ mod tests {
             (Method::POST, format!("/accounts/{id}/shield")),
             (Method::POST, format!("/accounts/{id}/send")),
             (Method::GET, format!("/accounts/{id}/history")),
+            (Method::GET, format!("/accounts/{id}/disclosure")),
             (Method::POST, "/viewonly".into()),
             (Method::POST, format!("/viewonly/{id}/sync")),
             (Method::GET, format!("/viewonly/{id}/notes")),

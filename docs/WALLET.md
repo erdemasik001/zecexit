@@ -31,6 +31,7 @@ Every request needs the header `Authorization: Bearer <token>`, with the token f
 | `POST /accounts/:id/shield` | T2: transparent balance into one Ironwood note. Returns the txid |
 | `POST /accounts/:id/send` | T3: `{"to": "<t-address>", "amount": <zatoshis> or "max"}`. Returns the txid |
 | `GET /accounts/:id/history` | Transactions, newest first |
+| `GET /accounts/:id/disclosure` | What a dossier discloses: `ufvk`, `birthdayHeight`, `network`, `transparentAddress`, `unifiedAddress`. See the [threat model](#threat-model) |
 | `POST /viewonly` | `{"ufvk": "...", "birthday": <height>}` imports a viewing key |
 | `POST /viewonly/:id/sync` | Starts a background sync |
 | `GET /viewonly/:id/notes` | Sync state, and each received note with the transaction that spent it |
@@ -39,7 +40,7 @@ Errors have the form `{"error": {"code": "...", "message": "..."}}`, plus `txid`
 
 ### CLI
 
-The CLI calls the same functions. It also prints the UFVK, which the HTTP API does not expose.
+The CLI calls the same functions.
 
 ```bash
 cargo run -p exit-service -- account create
@@ -85,6 +86,8 @@ The service is non-custodial: seeds never leave the machine, and no endpoint ret
 lightwalletd also learns the client's IP address, the birthday height, the transparent addresses it looks up, and which transactions it fetches in full.
 
 A UFVK cannot spend, but it reveals all past and future activity of its account and cannot be revoked. This is why an Exit Account is used once.
+
+`GET /accounts/:id/disclosure` returns the UFVK, because the dossier needs it. The endpoint has the same protection as the others, the service never logs the key, and the response is marked `Cache-Control: no-store`.
 
 ## Broadcasting
 
