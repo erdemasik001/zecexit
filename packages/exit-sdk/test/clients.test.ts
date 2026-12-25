@@ -16,6 +16,7 @@ import {
   type QuoteRequest,
   resolveAssets,
 } from "../src/index.ts";
+import { parseRecord } from "../src/record.ts";
 import { mainnetSpelling, randomTransparentAddress } from "../src/simulation.ts";
 import { RECIPIENT, setup, T1_ADDRESS, TM_ADDRESS } from "./fakes.ts";
 
@@ -147,6 +148,18 @@ test("records are private files, and one process works on an exit at a time", as
 
   assert.throws(() => store.path("../../secret"));
   assert.throws(() => store.save({ ...record, simulated: false }), /only testnet/);
+});
+
+test("a version 1 record is read with its quote as the used one", async () => {
+  const { exits, world } = setup("test");
+  world.fund();
+  const record = await exits.simulateRun(RECIPIENT);
+  const { quotes, ...rest } = record;
+  const { outcome, ...quote } = quotes[0]!;
+  assert.equal(outcome, "used");
+  assert.deepEqual(parseRecord({ ...rest, schemaVersion: 1, quote }), record);
+  assert.deepEqual(parseRecord(record), record);
+  assert.throws(() => parseRecord({ ...record, t3: null }), /used quote/);
 });
 
 test("the CLI refuses --real on testnet", async () => {

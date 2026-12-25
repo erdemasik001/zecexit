@@ -12,7 +12,7 @@ import {
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import type { Network } from "./config.ts";
-import { ExitRecord, type OneClickCall } from "./record.ts";
+import { ExitRecord, type OneClickCall, parseRecord } from "./record.ts";
 
 /** Exit records as JSON files in `<dataDir>/<network>/exits/`, readable by the owner only. */
 export class ExitStore {
@@ -28,7 +28,7 @@ export class ExitStore {
   }
 
   load(exitId: string): ExitRecord {
-    return ExitRecord.parse(JSON.parse(readFileSync(this.path(exitId), "utf8")));
+    return parseRecord(JSON.parse(readFileSync(this.path(exitId), "utf8")));
   }
 
   save(record: ExitRecord): void {

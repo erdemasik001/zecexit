@@ -53,9 +53,23 @@ const Broadcast = z.strictObject({
   error: z.string().nullable(),
 });
 
+const Quote = z.strictObject({
+  dry: z.boolean(),
+  /** Exactly what T3 must deliver to `depositAddress`. */
+  amount: Amount,
+  depositAddress: z.string(),
+  deadline: Timestamp,
+  quotedAt: Timestamp,
+  request: z.unknown(),
+  response: z.unknown(),
+  /** Null while open. `used` once a deposit has been attempted, which rules out a new quote. */
+  outcome: z.enum(["expired", "superseded", "used"]).nullable(),
+});
+export type Quote = z.infer<typeof Quote>;
+
 export const ExitRecord = z
   .strictObject({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
     exitId: z.uuid(),
     simulated: z.boolean(),
     network: Network,
@@ -76,18 +90,11 @@ export const ExitRecord = z
     t1: z.strictObject({ txid: Txid, amount: Amount, recordedAt: Timestamp }).nullable(),
     /** Shield: transparent balance into an Ironwood note. */
     t2: Broadcast.nullable(),
-    quote: z
-      .strictObject({
-        dry: z.boolean(),
-        /** Exactly what T3 must deliver to `depositAddress`. */
-        amount: Amount,
-        depositAddress: z.string(),
-        deadline: Timestamp,
-        quotedAt: Timestamp,
-        request: z.unknown(),
-        response: z.unknown(),
-      })
-      .nullable(),
+    /**
+     * Every quote that could have been deposited into, oldest first. Only the last one can be
+     * open. Quotes requested for information are in `oneClickCalls` alone.
+     */
+    quotes: z.array(Quote),
     /** Deshield into the deposit address. */
     t3: Broadcast.extend({ to: z.string(), amount: Amount }).nullable(),
     /** From the final 1Click status. */
@@ -122,14 +129,40 @@ export const ExitRecord = z
   })
   .refine((r) => r.simulated === (r.network === "test"), "only testnet exits are simulated")
   .refine((r) => r.simulated === (r.simulation !== null), "simulation must match simulated")
-  .refine((r) => !r.quote || r.quote.dry === r.simulated, "only simulated exits use dry quotes");
+  .refine(
+    (r) => r.quotes.every((q) => q.dry === r.simulated),
+    "only simulated exits use dry quotes",
+  )
+  .refine(
+    (r) => r.quotes.slice(0, -1).every((q) => q.outcome === "expired" || q.outcome === "superseded"),
+    "only the last quote can be open or used",
+  )
+  .refine(
+    (r) => (r.t3 !== null) === (r.quotes.at(-1)?.outcome === "used"),
+    "a deposit must have a used quote",
+  );
 export type ExitRecord = z.infer<typeof ExitRecord>;
+
+/** Reads a stored record. Version 1 had a single `quote` instead of `quotes`. */
+export function parseRecord(json: unknown): ExitRecord {
+  const v1 = z.looseObject({ schemaVersion: z.literal(1), t3: z.unknown() }).safeParse(json).data;
+  if (!v1) return ExitRecord.parse(json);
+  const { quote, ...rest } = v1 as typeof v1 & { quote: object | null };
+  const quotes = quote ? [{ ...quote, outcome: v1.t3 === null ? null : "used" }] : [];
+  return ExitRecord.parse({ ...rest, schemaVersion: 2, quotes });
+}
+
+/** The quote that T3 pays or paid, if there is one. */
+export function currentQuote(record: ExitRecord): Quote | null {
+  return record.quotes.at(-1) ?? null;
+}
 
 const NEXT: Record<ExitState, readonly ExitState[]> = {
   CREATED: ["FUNDED"],
   FUNDED: ["SHIELDED", "FAILED"],
   SHIELDED: ["QUOTED"],
-  QUOTED: ["DEPOSITED", "FAILED"],
+  // A new quote replaces the last one while nothing has been deposited.
+  QUOTED: ["QUOTED", "DEPOSITED", "FAILED"],
   DEPOSITED: ["SETTLED", "REFUNDED", "FAILED", "HELD"],
   // A held swap can still finish; `poll` looks again when asked.
   HELD: ["SETTLED", "REFUNDED", "FAILED"],

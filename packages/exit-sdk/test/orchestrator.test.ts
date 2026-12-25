@@ -34,7 +34,7 @@ test("real exit: happy path", async () => {
   assert.equal(record.t1?.txid, T1);
   assert.equal(record.t2?.txid, T2);
   assert.equal(record.t3?.txid, T3);
-  assert.equal(record.quote?.dry, false);
+  assert.equal(record.quotes[0]?.dry, false);
   assert.deepEqual(record.settlement?.destinationTxHashes, ["0xpayout"]);
   assert.deepEqual(record.settlement?.nearTxHashes, ["n"]);
 
@@ -56,7 +56,7 @@ test("simulated exit: dry quote, stand-in deposit address, fake settlement", asy
   assert.equal(record.state, "SETTLED");
   assert.equal(record.simulated, true);
   assert.equal(accounts.length, 2);
-  assert.equal(record.quote?.dry, true);
+  assert.equal(record.quotes[0]?.dry, true);
   assert.equal(world.quotes[0]?.dry, true);
   assert.equal(world.quotes[0]?.refundTo, T1_ADDRESS, "mainnet spelling of the t-address");
   assert.deepEqual(world.sends, [{ to: TM_ADDRESS, amount: "1994000" }]);
@@ -100,14 +100,46 @@ test("refuses to deposit if the sendable amount is no longer the quoted one", as
   assert.equal(world.sends.length, 0);
 });
 
-test("refuses a second quote and a second deposit", async () => {
+test("never a second deposit, and no new quote after a deposit", async () => {
   const { exits, world, quoted } = setup("main");
   const id = await quoted();
-  await assert.rejects(exits.quote(id, { real: true, ...CONFIRM }), /exit is QUOTED/);
   await exits.deposit(id, CONFIRM);
   await assert.rejects(exits.deposit(id, CONFIRM), /exit is DEPOSITED/);
   await assert.rejects(exits.quote(id, { real: true, ...CONFIRM }), /exit is DEPOSITED/);
   assert.equal(world.sends.length, 1);
+  assert.equal(world.quotes.length, 1);
+});
+
+test("a new quote replaces an open or expired one, and only it is paid", async () => {
+  const { exits, world, quoted } = setup("main");
+  const id = await quoted();
+  world.quoteOverrides = { depositAddress: "t1-second" };
+  await exits.quote(id, { real: true, ...CONFIRM });
+  world.advance(121 * MINUTE);
+  await assert.rejects(exits.deposit(id, CONFIRM), /Request a new quote/);
+  world.quoteOverrides = { depositAddress: "t1-third" };
+  await exits.quote(id, { real: true, ...CONFIRM });
+  const record = await exits.deposit(id, CONFIRM);
+  assert.deepEqual(
+    record.quotes.map((q) => [q.depositAddress, q.outcome]),
+    [
+      [DEPOSIT_ADDRESS, "superseded"],
+      ["t1-second", "expired"],
+      ["t1-third", "used"],
+    ],
+  );
+  assert.deepEqual(world.sends, [{ to: "t1-third", amount: "1994000" }]);
+});
+
+test("no new quote after a deposit attempt with an unknown outcome", async () => {
+  const { exits, world, quoted, load } = setup("main");
+  const id = await quoted();
+  world.onSend = () => {
+    throw new TypeError("fetch failed");
+  };
+  await assert.rejects(exits.deposit(id, CONFIRM), /fetch failed/);
+  assert.equal(load(id).state, "QUOTED");
+  await assert.rejects(exits.quote(id, { real: true, ...CONFIRM }), /deposit has been attempted/);
   assert.equal(world.quotes.length, 1);
 });
 
@@ -191,6 +223,7 @@ test("an error before any transaction exists allows another try", async () => {
   world.onSend = serviceError("busy");
   await assert.rejects(exits.deposit(id, CONFIRM), /busy/);
   assert.equal(load(id).t3, null);
+  assert.equal(load(id).quotes[0]?.outcome, null);
   world.onSend = null;
   assert.equal((await exits.deposit(id, CONFIRM)).state, "DEPOSITED");
 });
@@ -217,7 +250,7 @@ test("a dry quote of a real exit is logged and changes nothing", async () => {
   await exits.shield(exitId, CONFIRM);
   const record = await exits.quote(exitId, { real: false });
   assert.equal(record.state, "SHIELDED");
-  assert.equal(record.quote, null);
+  assert.deepEqual(record.quotes, []);
   assert.deepEqual(
     record.oneClickCalls.map((c) => c.kind),
     ["tokens", "quote"],

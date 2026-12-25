@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { ExitRecord, OneClickCall } from "./record.ts";
+import { currentQuote, type ExitRecord, type OneClickCall } from "./record.ts";
 import { StatusResponse } from "./oneclick.ts";
 
 /**
@@ -17,10 +17,11 @@ export function simulatedStatus(
   now: Date,
 ): { call: OneClickCall; status: StatusResponse } {
   const txid = record.t3?.txid;
-  if (!record.simulated || !record.quote || !txid) {
+  const used = currentQuote(record);
+  if (!record.simulated || !used || !txid) {
     throw new Error("only a simulated exit with a deposit has a simulated status");
   }
-  const { quote } = record.quote.response as { quote?: { amountOut?: string } };
+  const { quote } = used.response as { quote?: { amountOut?: string } };
   const response = {
     simulated: true,
     status: depositMined ? "SUCCESS" : "KNOWN_DEPOSIT_TX",

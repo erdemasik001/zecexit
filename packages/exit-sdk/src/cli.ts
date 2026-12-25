@@ -13,7 +13,7 @@ const USAGE = `Usage: pnpm exit <command>
   status <exitId>                      Print the record without the 1Click calls
   fund-check <exitId> --t1 <txid>      Confirm that the withdrawal T1 has arrived
   shield <exitId>                      Broadcast T2
-  quote <exitId> --dry | --real        Request the quote. In a real exit, --dry changes nothing
+  quote <exitId> --dry | --real        Request a quote. In a real exit, --dry changes nothing
   quote --dry --amount <zatoshis>      Dry quote that belongs to no exit
   deposit <exitId>                     Broadcast T3 for exactly the quoted amount
   poll <exitId>                        Follow the swap to its end
@@ -113,10 +113,10 @@ async function dryQuote(exits: ExitOrchestrator, store: ExitStore, amount: strin
   }
 }
 
-function print({ oneClickCalls, quote, ...record }: ExitRecord): void {
-  const summary = quote && { ...quote, request: undefined, response: undefined };
+function print({ oneClickCalls, quotes, ...record }: ExitRecord): void {
+  const summary = quotes.map((quote) => ({ ...quote, request: undefined, response: undefined }));
   console.log(
-    JSON.stringify({ ...record, quote: summary, oneClickCalls: oneClickCalls.length }, null, 2),
+    JSON.stringify({ ...record, quotes: summary, oneClickCalls: oneClickCalls.length }, null, 2),
   );
 }
 

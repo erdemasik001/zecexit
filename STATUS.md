@@ -68,12 +68,13 @@ Made by Erdem on 25 Dec 2026.
 - **D2, dossier link in 1Click:** constant `referral: "zecexit"`. The dossier is bound to its swap by the unique deposit address and by commit-before-deposit. See [docs/DOSSIER-FORMAT.md](docs/DOSSIER-FORMAT.md#binding).
 - **D3, budget:** up to 0.03 ZEC of real funds in total, with each spend confirmed individually. Phase 1 is Zcash testnet only. Mainnet is used once, in Phase 2B.
 - **Phase 2 split:** 2A builds and tests everything on testnet with dry 1Click quotes. 2B, the single real mainnet exit, is deferred to 6-7 Jan 2027, after Phases 3 to 5. No mainnet Exit Account is created before 2B.
+- **D5, expired quotes:** a new quote is allowed while the exit is `QUOTED` and no deposit has been attempted. The record keeps every quote with its outcome (`expired`, `superseded`, `used`). There is never a second deposit. The dossier carries only the quote that T3 paid.
+- **D6, UFVK over HTTP:** `GET /accounts/:id/disclosure`, behind the bearer token. The UFVK is never logged.
+- **D7, verifier:** `zecexit-verify` is one Rust binary that does every check (Zcash, 1Click, BSC), so attestors can run it unmodified. The web app uses its `serve` mode.
 
 ## Open decisions for Erdem
 
 - **D4, exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee? Needed before Phase 2B.
-- **Expired quotes:** an exit whose quote expires before the deposit cannot be completed, because a second quote is refused. The funds stay in the Exit Account. Keep this rule, or allow a new quote while nothing has been deposited?
-- **UFVK over HTTP:** the Phase 3 dossier needs the Exit Account's UFVK, which only the `exit-service` CLI prints today.
 
 ## Machine
 

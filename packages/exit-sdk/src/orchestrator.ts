@@ -10,7 +10,7 @@ import {
   resolveAssets,
   type StatusResponse,
 } from "./oneclick.ts";
-import { EvmAddress, type ExitRecord, type ExitState, Txid, transition } from "./record.ts";
+import { currentQuote, EvmAddress, type ExitRecord, type ExitState, Txid, transition } from "./record.ts";
 import { mainnetSpelling, simulatedStatus } from "./simulation.ts";
 import type { ExitStore } from "./store.ts";
 
@@ -87,7 +87,7 @@ export class ExitOrchestrator {
     const deposit = simulated ? await this.#service.createAccount() : null;
     const now = this.#timestamp();
     const record: ExitRecord = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       exitId: randomUUID(),
       simulated,
       network: this.#network,
@@ -103,7 +103,7 @@ export class ExitOrchestrator {
       recipient,
       t1: null,
       t2: null,
-      quote: null,
+      quotes: [],
       t3: null,
       settlement: null,
       simulation: deposit && {
@@ -160,13 +160,15 @@ export class ExitOrchestrator {
   }
 
   /**
-   * Requests the one quote of this exit, for exactly the amount that can be sent.
+   * Requests a quote for exactly the amount that can be sent. It replaces the last quote, which is
+   * possible until a deposit has been attempted.
    *
    * A simulated exit uses a dry quote. For a real exit, `real: false` only logs a dry quote for
    * information and leaves the state as it is.
    */
   quote(exitId: string, options: { real: boolean } & Confirmation): Promise<ExitRecord> {
-    return this.#step(exitId, ["SHIELDED"], async (record) => {
+    return this.#step(exitId, ["SHIELDED", "QUOTED"], async (record) => {
+      if (record.t3) throw new Error("a deposit has been attempted; no new quote is possible");
       if (options.real) {
         if (record.simulated) throw new Error("a simulated exit cannot request a real quote");
         requireConfirmation(record, options);
@@ -191,16 +193,20 @@ export class ExitOrchestrator {
       const depositAddress = record.simulation?.depositAddress ?? quote.depositAddress;
       if (!depositAddress) throw new Error("the quote has no deposit address");
       if (quote.depositMemo) throw new Error("the deposit needs a memo, which T3 cannot carry");
-      record.quote = {
+      const now = this.#clock.now();
+      const last = currentQuote(record);
+      if (last) last.outcome = now >= new Date(last.deadline) ? "expired" : "superseded";
+      record.quotes.push({
         dry: !options.real,
         amount: String(amount),
         depositAddress,
         deadline: earliest(result.request.deadline, quote.deadline),
-        quotedAt: this.#timestamp(),
+        quotedAt: now.toISOString(),
         request: result.request,
         response: result.response,
-      };
-      this.#transition(record, "QUOTED");
+        outcome: null,
+      });
+      this.#transition(record, "QUOTED", last ? `the last quote is ${last.outcome}` : undefined);
     });
   }
 
@@ -250,7 +256,7 @@ export class ExitOrchestrator {
   deposit(exitId: string, confirmation: Confirmation = {}): Promise<ExitRecord> {
     return this.#step(exitId, ["QUOTED"], async (record) => {
       requireConfirmation(record, confirmation);
-      const quote = record.quote;
+      const quote = currentQuote(record);
       if (!quote) throw new Error("the exit has no quote");
       const { max_sendable } = await this.#sync(record);
       if (!record.t3) {
@@ -259,7 +265,7 @@ export class ExitOrchestrator {
         }
         const left = Date.parse(quote.deadline) - this.#clock.now().getTime();
         if (left < MIN_TIME_TO_DEADLINE) {
-          throw new Error(`the quote deadline ${quote.deadline} is too close; nothing was sent`);
+          throw new Error(`the quote deadline ${quote.deadline} is too close; nothing was sent. Request a new quote`);
         }
       }
       const { depositAddress: to, amount } = quote;
@@ -268,6 +274,7 @@ export class ExitOrchestrator {
         earlier: record.t3,
         set: (attempt) => {
           record.t3 = attempt && { ...attempt, to, amount };
+          quote.outcome = attempt && "used";
         },
         send: () => this.#service.send(record.exitAccount.accountId, to, amount),
         next: "DEPOSITED",
@@ -401,7 +408,7 @@ export class ExitOrchestrator {
       status = simulated.status;
     } else {
       try {
-        status = await this.#oneClick.status(record.quote!.depositAddress, this.#callLog(record));
+        status = await this.#oneClick.status(currentQuote(record)!.depositAddress, this.#callLog(record));
       } catch (e) {
         this.#log(`status check failed: ${String(e)}`);
         return null;
