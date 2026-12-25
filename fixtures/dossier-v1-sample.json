@@ -1,0 +1,257 @@
+{
+  "about": "Shared by the TypeScript and Rust tests. Invented values: this is not a real exit. `canonical` pairs a JSON text with its canonical form. Each `invalid` entry sets one field of the dossier and names the path where validation must fail.",
+  "dossier": {
+    "meta": {
+      "version": 1,
+      "dossierId": "00000000-0000-4000-8000-000000000001",
+      "network": "main",
+      "mode": "provenance",
+      "simulated": false,
+      "createdAt": "2027-01-06T12:06:00.000Z",
+      "tool": {
+        "name": "example",
+        "version": "0.0.0",
+        "commit": "none"
+      }
+    },
+    "exitAccount": {
+      "ufvk": "uview1example",
+      "birthdayHeight": 3711800,
+      "transparentAddress": "t1Example",
+      "unifiedAddress": "u1example"
+    },
+    "zcash": {
+      "t1": {
+        "txid": "1111111111111111111111111111111111111111111111111111111111111111",
+        "claimedSource": {
+          "kind": "exchange",
+          "label": "Örnek Borsa 🏦 \"A\""
+        }
+      },
+      "t2": {
+        "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "t3": {
+        "txid": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "near": {
+      "quoteRequest": {
+        "dry": false,
+        "swapType": "EXACT_INPUT",
+        "originAsset": "nep141:zec.omft.near",
+        "destinationAsset": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+        "amount": "1994000",
+        "slippageTolerance": 100,
+        "refundTo": "t1Example",
+        "recipient": "0x5555555555555555555555555555555555555555",
+        "referral": "zecexit"
+      },
+      "quoteResponse": {
+        "depositAddress": "t1ExampleDeposit",
+        "deadline": "2027-01-06T14:05:00.000Z",
+        "amountIn": "1994000",
+        "amountOut": "15000000000000000000",
+        "correlationId": "00000000-0000-4000-8000-00000000c0de",
+        "raw": {
+          "correlationId": "00000000-0000-4000-8000-00000000c0de",
+          "timestamp": "2027-01-06T12:05:00.000Z",
+          "signature": "ed25519:EXAMPLE",
+          "quoteRequest": {
+            "dry": false
+          },
+          "quote": {
+            "amountIn": "1994000",
+            "amountOut": "15000000000000000000",
+            "timeEstimate": 460
+          }
+        }
+      },
+      "finalStatus": {
+        "status": "SUCCESS",
+        "swapDetails": {
+          "slippage": 0.25,
+          "originChainTxHashes": [
+            {
+              "hash": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ],
+          "destinationChainTxHashes": [
+            {
+              "hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        }
+      },
+      "statusHistory": [
+        {
+          "at": "2027-01-06T12:20:00.000Z",
+          "response": {
+            "status": "SUCCESS",
+            "swapDetails": {
+              "slippage": 0.25,
+              "originChainTxHashes": [
+                {
+                  "hash": "3333333333333333333333333333333333333333333333333333333333333333"
+                }
+              ],
+              "destinationChainTxHashes": [
+                {
+                  "hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "bnb": {
+      "chainId": 56,
+      "recipient": "0x5555555555555555555555555555555555555555",
+      "token": {
+        "address": "0x55d398326f99059ff775485246999027b3197955",
+        "symbol": "USDT",
+        "decimals": 18
+      },
+      "payoutTxHash": "0x4444444444444444444444444444444444444444444444444444444444444444",
+      "amountOut": "14999000000000000000"
+    },
+    "attestation": {
+      "chainId": 97,
+      "registryAddress": "0x6666666666666666666666666666666666666666",
+      "preHash": "f466948dfcbdf109920f8379afe6faeacc8ae89f7a8f98ba3c6adfbd8802df88",
+      "finalHash": "58d05e976cd33e3459382c85ef042c4f55a90c1b6fe9f24a5129a93daf045084"
+    }
+  },
+  "dossierHash": "58d05e976cd33e3459382c85ef042c4f55a90c1b6fe9f24a5129a93daf045084",
+  "preHash": "f466948dfcbdf109920f8379afe6faeacc8ae89f7a8f98ba3c6adfbd8802df88",
+  "canonical": [
+    {
+      "input": "{\"b\":1,\"a\":{\"d\":null,\"c\":[true,false]}}",
+      "output": "{\"a\":{\"c\":[true,false],\"d\":null},\"b\":1}",
+      "sha256": "85b163c38e76326afc773f9ca3ad833ba336d24d92a230e4859e1653822cd9d1"
+    },
+    {
+      "input": "[1.0,-0,1e21,1e-7,0.1,123456789012345680000,1E3,5e-324,0.000001,1.5e300,9007199254740993]",
+      "output": "[1,0,1e+21,1e-7,0.1,123456789012345680000,1000,5e-324,0.000001,1.5e+300,9007199254740992]",
+      "sha256": "7c09b21a3dcb7d1333098aec0b1aa133f0ff4b9be571edf12f2abf57d4022cd8"
+    },
+    {
+      "input": "{\"\\u20ac\":1,\"\\r\":2,\"\\ud83d\\ude00\":3,\"\\ufb33\":4,\"1\":5}",
+      "output": "{\"\\r\":2,\"1\":5,\"€\":1,\"😀\":3,\"דּ\":4}",
+      "sha256": "0cabe6e7ab73230496c4c49e7583f0ec069c6cc97673e208b04d333d47dbdc10"
+    },
+    {
+      "input": "\"\\u0000\\u001f\\b\\t\\n\\f\\r\\\"\\\\\\/\\u007f\\u2028é\"",
+      "output": "\"\\u0000\\u001f\\b\\t\\n\\f\\r\\\"\\\\/ é\"",
+      "sha256": "1ef7c88c186fd1e853a1d26bed5079aec2be0386c6ec39f6993a441c4a2383e9"
+    }
+  ],
+  "invalid": [
+    {
+      "set": "meta.version",
+      "value": 2,
+      "path": "meta.version"
+    },
+    {
+      "set": "meta.dossierId",
+      "value": "../x",
+      "path": "meta.dossierId"
+    },
+    {
+      "set": "meta.simulated",
+      "value": true,
+      "path": "meta.simulated"
+    },
+    {
+      "set": "meta.createdAt",
+      "value": "2027-01-06",
+      "path": "meta.createdAt"
+    },
+    {
+      "set": "meta.mode",
+      "value": "ownership",
+      "path": "zcash.t1.claimedSource.kind"
+    },
+    {
+      "set": "exitAccount.ufvk",
+      "value": "uviewtest1x",
+      "path": "exitAccount.ufvk"
+    },
+    {
+      "set": "exitAccount.birthdayHeight",
+      "value": -1,
+      "path": "exitAccount.birthdayHeight"
+    },
+    {
+      "set": "exitAccount.transparentAddress",
+      "value": "tmExample",
+      "path": "exitAccount.transparentAddress"
+    },
+    {
+      "set": "zcash.t1.txid",
+      "value": "AB",
+      "path": "zcash.t1.txid"
+    },
+    {
+      "set": "zcash.t1.claimedSource.kind",
+      "value": "friend",
+      "path": "zcash.t1.claimedSource.kind"
+    },
+    {
+      "set": "zcash.t3",
+      "value": null,
+      "path": "near.finalStatus"
+    },
+    {
+      "set": "near.quoteRequest.recipient",
+      "value": "0x1",
+      "path": "near.quoteRequest.recipient"
+    },
+    {
+      "set": "near.quoteRequest.slippageTolerance",
+      "value": 10001,
+      "path": "near.quoteRequest.slippageTolerance"
+    },
+    {
+      "set": "near.quoteResponse.amountIn",
+      "value": "1.5",
+      "path": "near.quoteResponse.amountIn"
+    },
+    {
+      "set": "near.quoteResponse.amountIn",
+      "value": 1994000,
+      "path": "near.quoteResponse.amountIn"
+    },
+    {
+      "set": "near.finalStatus",
+      "value": null,
+      "path": "bnb"
+    },
+    {
+      "set": "bnb.chainId",
+      "value": 97,
+      "path": "bnb.chainId"
+    },
+    {
+      "set": "bnb.token.address",
+      "value": "0x0000000000000000000000000000000000000000",
+      "path": "bnb.token.address"
+    },
+    {
+      "set": "bnb.payoutTxHash",
+      "value": "0xSIMULATED0000000000000000000000000000000000000000000000000000000",
+      "path": "bnb.payoutTxHash"
+    },
+    {
+      "set": "attestation.preHash",
+      "value": "x",
+      "path": "attestation.preHash"
+    },
+    {
+      "set": "extra",
+      "value": 1,
+      "path": ""
+    }
+  ]
+}

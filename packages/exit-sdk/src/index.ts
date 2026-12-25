@@ -1,4 +1,5 @@
 export { type Config, configFromEnv, Network } from "./config.ts";
+export { buildDossier } from "./dossier.ts";
 export { type Account, ExitServiceClient, ExitServiceError, type HistoryEntry } from "./exit-service.ts";
 export {
   OneClickClient,

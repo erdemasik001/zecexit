@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { type Dossier, parseDossier } from "@zecexit/dossier";
 import { z } from "zod";
 import type { Network } from "./config.ts";
 import { ExitRecord, type OneClickCall, parseRecord } from "./record.ts";
@@ -42,6 +43,23 @@ export class ExitStore {
     const path = join(this.#dir, "dry-quotes", name);
     writePrivate(path, calls);
     return path;
+  }
+
+  dossierPath(dossierId: string): string {
+    return join(this.#dir, "dossiers", `${z.uuid().parse(dossierId)}.json`);
+  }
+
+  loadDossier(dossierId: string): Dossier | null {
+    try {
+      return parseDossier(JSON.parse(readFileSync(this.dossierPath(dossierId), "utf8")));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw e;
+    }
+  }
+
+  saveDossier(dossier: Dossier): void {
+    writePrivate(this.dossierPath(dossier.meta.dossierId), parseDossier(dossier));
   }
 
   /** Runs `step` while no other process works on the same exit. */

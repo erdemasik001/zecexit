@@ -46,6 +46,14 @@ const HistoryEntry = z.object({
 });
 export type HistoryEntry = z.infer<typeof HistoryEntry>;
 
+const Disclosure = z.object({
+  ufvk: z.string(),
+  birthdayHeight: z.number(),
+  network: Network,
+  transparentAddress: z.string(),
+  unifiedAddress: z.string(),
+});
+
 const TxidResponse = z.object({ txid: z.string() });
 
 const ErrorResponse = z.object({
@@ -100,6 +108,11 @@ export class ExitServiceClient {
   async history(id: string): Promise<HistoryEntry[]> {
     const schema = z.object({ transactions: z.array(HistoryEntry) });
     return (await this.#call("GET", `/accounts/${id}/history`, schema)).transactions;
+  }
+
+  /** The viewing key and addresses for a dossier. Do not log the result. */
+  disclosure(id: string) {
+    return this.#call("GET", `/accounts/${id}/disclosure`, Disclosure);
   }
 
   /** T2. Returns the txid. */

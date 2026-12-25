@@ -1,13 +1,22 @@
 {
   "name": "@zecexit/dossier",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "engines": { "node": ">=22.18" },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "node --test"
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "tsc --noEmit && eslint .",
+    "test": "node --test 'test/*.test.ts'"
   },
-  "devDependencies": { "typescript": "^5" }
+  "dependencies": { "zod": "4.6.7" },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "@types/node": "^22",
+    "eslint": "^10",
+    "typescript": "^5",
+    "typescript-eslint": "8.77.0"
+  }
 }

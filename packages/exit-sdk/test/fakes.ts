@@ -48,7 +48,7 @@ export function setup(network: Network) {
         id,
         network,
         birthday: 1,
-        addresses: { transparent, unified: "u1" },
+        addresses: { transparent, unified: network === "test" ? "utest1x" : "u1x" },
       });
     },
     account: (id): Promise<Account> =>

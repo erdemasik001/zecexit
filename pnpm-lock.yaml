@@ -204,13 +204,32 @@ importers:
         version: 5.9.3
 
   packages/dossier:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
+      '@eslint/js':
+        specifier: ^10
+        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      '@types/node':
+        specifier: ^22
+        version: 22.20.8
+      eslint:
+        specifier: ^10
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: ^5
         version: 5.9.3
+      typescript-eslint:
+        specifier: 8.77.0
+        version: 8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
 
   packages/exit-sdk:
     dependencies:
+      '@zecexit/dossier':
+        specifier: workspace:*
+        version: link:../dossier
       zod:
         specifier: 4.6.7
         version: 4.6.7

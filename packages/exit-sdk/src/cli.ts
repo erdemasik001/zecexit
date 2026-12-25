@@ -1,5 +1,10 @@
+import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
+import { dossierHash, preHash } from "@zecexit/dossier";
+import { z } from "zod";
+import packageJson from "../package.json" with { type: "json" };
 import { configFromEnv } from "./config.ts";
+import { buildDossier } from "./dossier.ts";
 import { ExitServiceClient } from "./exit-service.ts";
 import { OneClickClient } from "./oneclick.ts";
 import { ExitOrchestrator } from "./orchestrator.ts";
@@ -17,6 +22,8 @@ const USAGE = `Usage: pnpm exit <command>
   quote --dry --amount <zatoshis>      Dry quote that belongs to no exit
   deposit <exitId>                     Broadcast T3 for exactly the quoted amount
   poll <exitId>                        Follow the swap to its end
+  dossier <exitId> [--source exchange|own-wallet|unknown] [--source-label <text>]
+                                       Build the Exit Dossier and print its hashes
   simulate-run [--recipient <address>] SIMULATION of a whole exit on testnet
 
 Steps that use real funds also need --i-confirm.
@@ -29,6 +36,8 @@ async function main(): Promise<void> {
       recipient: { type: "string" },
       t1: { type: "string" },
       amount: { type: "string" },
+      source: { type: "string" },
+      "source-label": { type: "string" },
       dry: { type: "boolean", default: false },
       real: { type: "boolean", default: false },
       "i-confirm": { type: "boolean", default: false },
@@ -44,9 +53,10 @@ async function main(): Promise<void> {
 
   const config = configFromEnv();
   const store = new ExitStore(config.dataDir, config.network);
+  const service = new ExitServiceClient(config);
   const exits = new ExitOrchestrator({
     network: config.network,
-    service: new ExitServiceClient(config),
+    service,
     oneClick: new OneClickClient(config),
     store,
     log: (message) => console.error(message),
@@ -87,11 +97,42 @@ async function main(): Promise<void> {
       return show(await exits.deposit(id(), confirmation));
     case "poll":
       return show(await exits.poll(id()));
+    case "dossier": {
+      const label = values["source-label"];
+      if (values.source === undefined && label !== undefined) {
+        throw new Error("--source-label needs --source");
+      }
+      const source =
+        values.source === undefined
+          ? undefined
+          : { kind: SourceKind.parse(values.source), ...(label === undefined ? {} : { label }) };
+      const dossier = await buildDossier(id(), { store, service, tool: tool() }, source);
+      console.log(`dossierHash ${dossierHash(dossier)}`);
+      console.log(`preHash     ${preHash(dossier)}`);
+      console.error(`dossier: ${store.dossierPath(dossier.meta.dossierId)}`);
+      return;
+    }
     case "simulate-run":
       return show(await exits.simulateRun(values.recipient ?? randomEvmAddress()));
     default:
       throw new Error(`unknown command: ${command}\n\n${USAGE}`);
   }
+}
+
+const SourceKind = z.enum(["exchange", "own-wallet", "unknown"]);
+
+function tool() {
+  let commit = "unknown";
+  try {
+    commit = execFileSync("git", ["describe", "--always", "--dirty", "--abbrev=40", "--exclude=*"], {
+      cwd: import.meta.dirname,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    // Not a git checkout.
+  }
+  return { name: "@zecexit/exit-sdk", version: packageJson.version, commit };
 }
 
 /** No funds can follow a dry quote, so its addresses are random. */
