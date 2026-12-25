@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="mx-auto max-w-2xl p-8">
@@ -6,7 +8,11 @@ export default function Home() {
         Selective-disclosure exits from shielded Zcash to BNB Chain.
       </p>
       <p className="mt-4 text-sm">
-        Work in progress. No wallet, swap or verification features exist yet.
+        Work in progress. So far this site can only{" "}
+        <Link href="/verify" className="underline">
+          verify an Exit Dossier
+        </Link>
+        .
       </p>
     </main>
   );
