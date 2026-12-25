@@ -9,13 +9,17 @@ Acceptance: repo exists and is pushed; the skeleton builds (`pnpm -r build`, `ca
 Create account (seed to UFVK, t-address, UA, birthday height), sync, balance, shield, deshield, view-only import, localhost HTTP service.
 Acceptance: on Zcash testnet, T2 (shield) and T3 (deshield) are mined and visible on an explorer; a view-only import of the same UFVK, in its own database, lists the T2 note with `spent_in_txid` equal to T3 and a nullifier.
 
-## Phase 2: NEAR 1Click integration (apps/web server routes)
-Dry quote, real quote, deposit address, status polling, local persistence of quote and status.
+## Phase 2A: 1Click SDK and simulated exit, testnet only
+`packages/exit-sdk`: clients for exit-service and 1Click, the exit state machine with its persisted record, and the `pnpm exit` CLI. 1Click is used for dry quotes only.
+Acceptance: `simulate-run` completes on Zcash testnet; the record reaches `SETTLED` with `simulated: true` and contains the real testnet T2 and T3 txids and a dry quote. No mainnet transaction, no non-dry quote, no real funds.
+
+## Phase 2B: the real mainnet exit (deferred, planned for 6-7 Jan 2027)
+Runs after Phases 3 to 5 have been built on simulated data. Steps and stop points are in the runbook in `docs/ONECLICK.md`.
 Acceptance: one real tiny ZEC to USDT (BSC) swap completes; payout tx P is visible on BscScan; the stored status contains the deposit tx hash, equal to T3.
 
 ## Phase 3: dossier and verifier
 Schema v1, canonical hash. `zecexit-verify verify` re-derives the full chain: IVK decryption of the T2 output, nullifier match in T3, deposit address match, 1Click status match, P match, T1 to T2 transparent link. Web `/verify` page.
-Acceptance: the Phase 2 dossier is all green; a tampered copy (changed amount or swapped tx id) is red with the exact failing check named.
+Acceptance: the dossier of the exit record is all green (simulated until Phase 2B, and labeled as such); a tampered copy (changed amount or swapped tx id) is red with the exact failing check named.
 
 ## Phase 4: registry and attestors
 Contract and Foundry tests, BSC testnet deployment (ask first), 2 attestor keys running `zecexit-verify attest`, registry status page.

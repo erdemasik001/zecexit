@@ -48,11 +48,12 @@ Made by Erdem on 25 Dec 2026.
 
 - **D1, wallet path:** W2, the local `exit-service` built on `zecexit-core`. W1 (WebZjs) is dropped.
 - **D2, dossier link in 1Click:** constant `referral: "zecexit"`. The dossier is bound to its swap by the unique deposit address and by commit-before-deposit. See [docs/DOSSIER-FORMAT.md](docs/DOSSIER-FORMAT.md#binding).
-- **D3, budget:** up to 0.03 ZEC of real funds in total, with each spend confirmed individually. Phase 1 is Zcash testnet only. Mainnet is used once, in Phase 2.
+- **D3, budget:** up to 0.03 ZEC of real funds in total, with each spend confirmed individually. Phase 1 is Zcash testnet only. Mainnet is used once, in Phase 2B.
+- **Phase 2 split:** 2A builds and tests everything on testnet with dry 1Click quotes. 2B, the single real mainnet exit, is deferred to 6-7 Jan 2027, after Phases 3 to 5. No mainnet Exit Account is created before 2B.
 
 ## Open decisions for Erdem
 
-- **D4, exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee? Needed before Phase 2.
+- **D4, exchange:** which one will send T1, and what are its ZEC withdrawal minimum and fee? Needed before Phase 2B.
 
 ## Machine
 
