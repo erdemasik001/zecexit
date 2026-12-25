@@ -5,6 +5,7 @@
 //! await points and do heavy proving work, so callers should run them on a blocking thread.
 
 mod account;
+mod chain;
 mod config;
 mod error;
 mod keys;
@@ -14,10 +15,11 @@ mod view_only;
 mod wallet;
 
 pub use account::{Amount, ExitAccount};
+pub use chain::{Chain, OutPoint, TransparentOutput, TransparentTx};
 pub use config::{Config, Network};
 pub use error::{Error, Result};
 pub use store::{Addresses, Meta};
-pub use view_only::{NoteRecord, ViewOnlyAccount};
+pub use view_only::{NoteRecord, ViewOnlyAccount, addresses_of};
 pub use wallet::{Balance, HistoryEntry, SyncProgress, TxKind};
 
 /// Version of this library, shown by the binaries that use it.

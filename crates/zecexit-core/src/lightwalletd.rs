@@ -50,7 +50,7 @@ pub(crate) async fn connect(config: &Config) -> Result<Client> {
         .chain_name;
     if chain != config.network.as_str() {
         return Err(Error::Lightwalletd(format!(
-            "the server is on the {chain:?} network, but ZEC_NETWORK is {:?}",
+            "the server is on the {chain:?} network, expected {:?}",
             config.network.as_str()
         )));
     }
@@ -180,9 +180,9 @@ pub(crate) async fn enhance(client: &mut Client, params: &Params, db: &mut Db) -
     }
 }
 
-type FetchedTransaction = (Transaction, Option<BlockHeight>);
+pub(crate) type FetchedTransaction = (Transaction, Option<BlockHeight>);
 
-async fn fetch_transaction(
+pub(crate) async fn fetch_transaction(
     client: &mut Client,
     params: &Params,
     tip: BlockHeight,

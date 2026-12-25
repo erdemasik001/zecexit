@@ -22,7 +22,7 @@ impl Network {
         }
     }
 
-    fn default_lightwalletd_url(self) -> &'static str {
+    pub fn default_lightwalletd_url(self) -> &'static str {
         match self {
             Network::Test => "https://testnet.zec.rocks:443",
             Network::Main => "https://zec.rocks:443",

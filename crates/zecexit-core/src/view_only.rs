@@ -10,7 +10,7 @@ use zcash_protocol::{
 };
 
 use crate::{
-    Config, Error, Meta, Result, SyncProgress, keys, lightwalletd,
+    Addresses, Config, Error, Meta, Network, Result, SyncProgress, keys, lightwalletd,
     store::{Kind, Store},
     wallet::{self, Wallet},
 };
@@ -109,6 +109,13 @@ impl ViewOnlyAccount {
     }
 }
 
+/// The two receiving addresses of an Exit Account with this viewing key.
+pub fn addresses_of(network: Network, ufvk: &str) -> Result<Addresses> {
+    let ufvk = UnifiedFullViewingKey::decode(&network.params(), ufvk.trim())
+        .map_err(|e| Error::InvalidInput(format!("invalid viewing key: {e}")))?;
+    keys::addresses(network, &ufvk)
+}
+
 fn decode_ufvk(config: &Config, ufvk: &str) -> Result<UnifiedFullViewingKey> {
     let ufvk = UnifiedFullViewingKey::decode(&config.network.params(), ufvk.trim())
         .map_err(|e| Error::InvalidInput(format!("invalid viewing key: {e}")))?;
@@ -160,7 +167,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        ExitAccount, Network,
+        ExitAccount,
         account::tests::{BIRTHDAY, offline_birthday, offline_config},
     };
 
