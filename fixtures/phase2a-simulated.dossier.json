@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "version": 1,
+    "dossierId": "d297842a-ad90-4503-9952-50bf054d4d17",
+    "network": "test",
+    "mode": "provenance",
+    "simulated": true,
+    "createdAt": "2026-12-25T13:14:42.413Z",
+    "tool": {
+      "name": "@zecexit/exit-sdk",
+      "version": "0.0.0",
+      "commit": "2eb37b6fc56b71f65667047b323e77cb9b6873b2"
+    }
+  },
+  "exitAccount": {
+    "ufvk": "uviewtest1h5avk9mchzud9pcs2ajpt946r84slltckwxu8vh45aqq97fkl6qcnxrmcek5ggctfvyt3asgxtad9jmjz4j7ztff0xaw0elw2gpv8zqlccyfths0hywhflfem7xhdv97a67hnkpy6excm7c2gke4w6n9vjf3szh33udvtwuaalvruzdqvp8f2cl8l5rds592xztkdsl5yzhq3clf7ufx6ysk2e02mevcxcy3r2hx3aeyjp7qvzfw8y8v5w0h5z0d4guqn64rr2sej5e3jvf2yu02kjgpdj6yx0ser504hyh7vq743gq6h5k9yp0mhstv05ejvkd5uzukul3ecxx5aa7r5r4lmcfjz2stp0nux6x0ecxxpy0l4j65av2ycmp27zxyzpkdkpwxm7cwpw2nshekjuk5slc36yekrzpuhaq2p8rtxkk9ep6zmgzxd8e6eujspwvdt32mqnfk3y5ch97h9pm6mrq64r4mhgvyswutklk8hvp668qn",
+    "birthdayHeight": 4783122,
+    "transparentAddress": "tmNdcQRLZCvhDM4JF312d8kGrYD8idMWUBU",
+    "unifiedAddress": "utest17aphzsw8t7gq5qfh5aqypyp3hm20d22hfayld2kpn8k88vakuntmu6jn8sljzvutaz08usj75ex4rpsf9669ycmsprw5lpyfnyddargj"
+  },
+  "zcash": {
+    "t1": {
+      "txid": "d315cad321e3be7a62d40be73e437aa2d2b67575e1d32ec9d1f2c1356d9c39df",
+      "claimedSource": {
+        "kind": "own-wallet",
+        "label": "Exit Account B (Phase 1, testnet)"
+      }
+    },
+    "t2": {
+      "txid": "7ea923f9390cfa033e987d8836470925bfb953e61ec26c7bb39033656d34b61a"
+    },
+    "t3": {
+      "txid": "82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b"
+    }
+  },
+  "near": {
+    "quoteRequest": {
+      "originAsset": "nep141:zec.omft.near",
+      "destinationAsset": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+      "amount": "2000000",
+      "slippageTolerance": 100,
+      "refundTo": "t1Wns5ar9pGBiCp6oNGitH5c6wE3u5Uy6Zh",
+      "recipient": "0x8ba2fde13177531a57fa9da9d96ec2bedde3e1fc",
+      "dry": true,
+      "swapType": "EXACT_INPUT",
+      "depositType": "ORIGIN_CHAIN",
+      "refundType": "ORIGIN_CHAIN",
+      "recipientType": "DESTINATION_CHAIN",
+      "confidentiality": "public",
+      "referral": "zecexit",
+      "deadline": "2026-12-25T14:31:01.313Z"
+    },
+    "quoteResponse": {
+      "depositAddress": "tmSsZHfCYS7LdYjoauqXFWKVkhvdDfC8rDg",
+      "deadline": "2026-12-25T14:31:01.313Z",
+      "amountIn": "2000000",
+      "amountOut": "16391167093816515000",
+      "correlationId": "4d467c74-3daf-42df-833c-7c0f4d5a59de",
+      "raw": {
+        "correlationId": "4d467c74-3daf-42df-833c-7c0f4d5a59de",
+        "timestamp": "2026-12-25T12:31:01.483Z",
+        "signature": "ed25519:2Qwwb2RxeSZ16PUdQjYymrndoLjDCJinSfJSUDTqaChZ4gF8449mFaxfR26HNp28bRDnN4ezYzhFibDqz4tczJZr",
+        "quoteRequest": {
+          "dry": true,
+          "swapType": "EXACT_INPUT",
+          "originAsset": "nep141:zec.omft.near",
+          "destinationAsset": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+          "amount": "2000000",
+          "refundTo": "t1Wns5ar9pGBiCp6oNGitH5c6wE3u5Uy6Zh",
+          "recipient": "0x8ba2fde13177531a57fa9da9d96ec2bedde3e1fc",
+          "depositMode": "SIMPLE",
+          "slippageTolerance": 100,
+          "depositType": "ORIGIN_CHAIN",
+          "refundType": "ORIGIN_CHAIN",
+          "recipientType": "DESTINATION_CHAIN",
+          "deadline": "2026-12-25T14:31:01.313Z",
+          "confidentiality": "public",
+          "referral": "zecexit",
+          "quoteWaitingTimeMs": 0,
+          "insured": false,
+          "appFees": []
+        },
+        "quote": {
+          "amountIn": "2000000",
+          "amountOut": "16391167093816515000",
+          "amountOutFormatted": "16.391167093816515",
+          "minAmountOut": "16227255422878349850",
+          "timeEstimate": 460,
+          "refundFee": "32000",
+          "withdrawFee": "10048624992357713",
+          "amountInFormatted": "0.02",
+          "amountInUsd": "16.461000000000",
+          "minAmountIn": "2000000",
+          "amountOutUsd": "16.383709112789"
+        }
+      }
+    },
+    "finalStatus": {
+      "simulated": true,
+      "status": "SUCCESS",
+      "updatedAt": "2026-12-25T12:31:28.709Z",
+      "swapDetails": {
+        "intentHashes": [],
+        "nearTxHashes": [],
+        "originChainTxHashes": [
+          {
+            "hash": "82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b"
+          }
+        ],
+        "destinationChainTxHashes": [
+          {
+            "hash": "0xSIMULATED0000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "amountOut": "16391167093816515000"
+      }
+    },
+    "statusHistory": [
+      {
+        "at": "2026-12-25T12:31:12.095Z",
+        "response": {
+          "simulated": true,
+          "status": "KNOWN_DEPOSIT_TX",
+          "updatedAt": "2026-12-25T12:31:12.095Z",
+          "swapDetails": {
+            "intentHashes": [],
+            "nearTxHashes": [],
+            "originChainTxHashes": [
+              {
+                "hash": "82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b"
+              }
+            ],
+            "destinationChainTxHashes": []
+          }
+        }
+      },
+      {
+        "at": "2026-12-25T12:31:19.142Z",
+        "response": {
+          "simulated": true,
+          "status": "KNOWN_DEPOSIT_TX",
+          "updatedAt": "2026-12-25T12:31:19.142Z",
+          "swapDetails": {
+            "intentHashes": [],
+            "nearTxHashes": [],
+            "originChainTxHashes": [
+              {
+                "hash": "82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b"
+              }
+            ],
+            "destinationChainTxHashes": []
+          }
+        }
+      },
+      {
+        "at": "2026-12-25T12:31:28.709Z",
+        "response": {
+          "simulated": true,
+          "status": "SUCCESS",
+          "updatedAt": "2026-12-25T12:31:28.709Z",
+          "swapDetails": {
+            "intentHashes": [],
+            "nearTxHashes": [],
+            "originChainTxHashes": [
+              {
+                "hash": "82bd97613b578df733f9d704edfffe7654de990068d8ad00818cffa4bdc5a67b"
+              }
+            ],
+            "destinationChainTxHashes": [
+              {
+                "hash": "0xSIMULATED0000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "amountOut": "16391167093816515000"
+          }
+        }
+      }
+    ]
+  },
+  "bnb": {
+    "chainId": 56,
+    "recipient": "0x8ba2fde13177531a57fa9da9d96ec2bedde3e1fc",
+    "token": {
+      "address": "0x55d398326f99059ff775485246999027b3197955",
+      "symbol": "USDT",
+      "decimals": 18
+    },
+    "payoutTxHash": "0xSIMULATED0000000000000000000000000000000000000000000000000000000",
+    "amountOut": "16391167093816515000"
+  }
+}
