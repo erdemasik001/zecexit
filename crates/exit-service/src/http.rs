@@ -130,6 +130,7 @@ async fn get_account(State(app): State<App>, AccountId(id): AccountId) -> ApiRes
             "created_at": meta.created_at,
             "sync": app.sync_json(id, account.progress()?),
             "balance": account.balance()?,
+            "max_sendable": account.max_sendable()?,
         }))
         .into_response())
     })

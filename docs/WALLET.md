@@ -26,7 +26,7 @@ Every request needs the header `Authorization: Bearer <token>`, with the token f
 | --- | --- |
 | `GET /health` | Network, lightwalletd URL, tip height |
 | `POST /accounts` | Creates an Exit Account |
-| `GET /accounts/:id` | Addresses, birthday, sync state, balance (`null` before the first sync) |
+| `GET /accounts/:id` | Addresses, birthday, sync state, balance (`null` before the first sync), and `max_sendable`: what `"max"` would deliver, or `null` while it would fail |
 | `POST /accounts/:id/sync` | Starts a background sync; poll `GET /accounts/:id` for progress |
 | `POST /accounts/:id/shield` | T2: transparent balance into one Ironwood note. Returns the txid |
 | `POST /accounts/:id/send` | T3: `{"to": "<t-address>", "amount": <zatoshis> or "max"}`. Returns the txid |
@@ -45,7 +45,7 @@ The CLI calls the same functions. It also prints the UFVK, which the HTTP API do
 cargo run -p exit-service -- account create
 ```
 
-`account` has `create`, `sync`, `balance`, `history`, `ufvk`, `shield` and `send`; `viewonly` has `import` (reads the key from standard input), `sync` and `notes`.
+`account` has `create`, `sync`, `balance`, `max-sendable`, `history`, `ufvk`, `shield` and `send`; `viewonly` has `import` (reads the key from standard input), `sync` and `notes`.
 
 ## Storage
 

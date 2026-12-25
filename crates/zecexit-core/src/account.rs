@@ -17,7 +17,7 @@ use zcash_client_backend::{
     proposal::{MaxTransactionSize, Proposal},
     wallet::OvkPolicy,
 };
-use zcash_client_sqlite::util::SystemClock;
+use zcash_client_sqlite::{ReceivedNoteId, util::SystemClock};
 use zcash_keys::address::Address;
 use zcash_proofs::prover::LocalTxProver;
 use zcash_protocol::{ShieldedPool, TxId, value::Zatoshis};
@@ -149,24 +149,8 @@ impl ExitAccount {
         let to = Address::from(keys::decode_transparent(self.0.config.network, to)?);
         match amount {
             Amount::Max => {
-                self.create_and_broadcast(|db| {
-                    let account = wallet::account_id(db)?;
-                    Ok(propose_send_max_transfer::<_, _, _, Infallible>(
-                        db,
-                        &params,
-                        account,
-                        &[POOL],
-                        &StandardFeeRule::Zip317,
-                        to.to_zcash_address(&params),
-                        None,
-                        MaxSpendMode::Everything,
-                        ConfirmationsPolicy::default(),
-                        &LockedInputPolicy::Exclude,
-                        MaxTransactionSize::ZIP_273_DEFAULT,
-                        None,
-                    )?)
-                })
-                .await
+                self.create_and_broadcast(|db| self.propose_max(db, &to))
+                    .await
             }
             Amount::Zatoshis(value) => {
                 let value = Zatoshis::from_u64(value)
@@ -194,6 +178,56 @@ impl ExitAccount {
                 .await
             }
         }
+    }
+
+    /// The amount that sending `Amount::Max` to a transparent address would deliver: the shielded
+    /// balance minus the fee. `None` before the first sync, while any of the balance is
+    /// unconfirmed, and when the balance does not cover the fee. Creates no transaction.
+    pub fn max_sendable(&self) -> Result<Option<u64>> {
+        match self.0.balance()? {
+            Some(balance) if balance.shielded_pending == 0 && balance.shielded_spendable > 0 => {}
+            _ => return Ok(None),
+        }
+        // The fee is the same for every transparent recipient, so any address will do.
+        let to = Address::from(keys::decode_transparent(
+            self.0.config.network,
+            &self.0.meta.addresses.transparent,
+        )?);
+        let proposal = match self.propose_max(&mut self.0.db()?, &to) {
+            Ok(proposal) => proposal,
+            Err(Error::InsufficientFunds { .. } | Error::SyncRequired) => return Ok(None),
+            Err(e) => return Err(e),
+        };
+        let total = proposal
+            .steps()
+            .head
+            .transaction_request()
+            .total()
+            .map_err(Error::wallet)?;
+        Ok(total.map(Zatoshis::into_u64))
+    }
+
+    fn propose_max(
+        &self,
+        db: &mut Db,
+        to: &Address,
+    ) -> Result<Proposal<StandardFeeRule, ReceivedNoteId>> {
+        let account = wallet::account_id(db)?;
+        let params = self.0.params();
+        Ok(propose_send_max_transfer::<_, _, _, Infallible>(
+            db,
+            &params,
+            account,
+            &[POOL],
+            &StandardFeeRule::Zip317,
+            to.to_zcash_address(&params),
+            None,
+            MaxSpendMode::Everything,
+            ConfirmationsPolicy::default(),
+            &LockedInputPolicy::Exclude,
+            MaxTransactionSize::ZIP_273_DEFAULT,
+            None,
+        )?)
     }
 
     /// Builds the proposed transaction, stores it in the wallet database, then sends it once.
@@ -285,6 +319,7 @@ pub(crate) mod tests {
         assert!(watched.contains_key(&address.into()));
 
         assert_eq!(account.balance().unwrap(), None);
+        assert_eq!(account.max_sendable().unwrap(), None);
         assert!(!account.progress().unwrap().is_synced());
         assert!(account.history().unwrap().is_empty());
     }

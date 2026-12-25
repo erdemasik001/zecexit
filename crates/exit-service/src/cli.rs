@@ -28,6 +28,8 @@ pub(crate) enum AccountCommand {
     Sync { id: Uuid },
     /// Print the balance as of the last sync, in zatoshis
     Balance { id: Uuid },
+    /// Print what `send --amount max` would deliver, or null if it is not possible yet
+    MaxSendable { id: Uuid },
     /// Print the transactions as of the last sync
     History { id: Uuid },
     /// Print the full viewing key, which reveals all activity of the account
@@ -90,6 +92,7 @@ async fn account(config: Config, command: AccountCommand) -> CliResult {
             print(&run_blocking(move || async move { account.sync().await }).await?)
         }
         AccountCommand::Balance { id } => print(&open(id)?.balance()?),
+        AccountCommand::MaxSendable { id } => print(&open(id)?.max_sendable()?),
         AccountCommand::History { id } => print(&open(id)?.history()?),
         AccountCommand::Ufvk { id } => {
             println!("{}", open(id)?.ufvk()?);
